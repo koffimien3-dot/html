@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Atelier HTML et CSS</title>
+<meta name="claude:search" content="Application en français pour apprendre le HTML et le CSS. Leçons courtes pour débutants, éditeur de code avec aperçu en direct et exercices vérifiés automatiquement. Aussi appelée cours de développement web interactif.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Plan : sommaire à gauche, leçon puis éditeur et aperçu ; une colonne sur téléphone */
+:root{--bg:#f3f6fb;--surface:#fff;--fg:#17213a;--muted:#566079;--line:#d6deec;--accent:#2747d6;--on-accent:#fff;--ok:#16704a;--okbg:#e2f4ea;--no:#9a4a08;--nobg:#fdefdc;--code:#111a30;--codefg:#e6ecff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1324;--surface:#151d33;--fg:#e8edfa;--muted:#9ba6c2;--line:#2a3554;--accent:#8aa2ff;--on-accent:#0d1324;--ok:#7bdcaa;--okbg:#12352a;--no:#ffc37a;--nobg:#3a2a14;--code:#080d1b;--codefg:#e6ecff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1324;--surface:#151d33;--fg:#e8edfa;--muted:#9ba6c2;--line:#2a3554;--accent:#8aa2ff;--on-accent:#0d1324;--ok:#7bdcaa;--okbg:#12352a;--no:#ffc37a;--nobg:#3a2a14;--code:#080d1b;--codefg:#e6ecff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Bricolage Grotesque",Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:1.5rem;font-weight:800}h1 b{color:var(--accent);font-family:"JetBrains Mono",monospace;font-weight:600}
+h2{font-size:1.6rem}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.prog{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:.875rem}
+progress{width:140px;accent-color:var(--accent)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start}
+nav ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+nav h3{font-size:.875rem;color:var(--muted);margin:12px 0 4px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:8px 14px}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+nav button{width:100%;text-align:left;border-color:transparent;background:none;display:flex;justify-content:space-between;gap:8px;padding:6px 10px}
+nav button[aria-current]{background:var(--surface);border-color:var(--accent);font-weight:600}
+nav .done{color:var(--ok)}
+select{display:none;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+main{display:grid;gap:16px;min-width:0}
+main p{margin:0;max-width:65ch}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.task{border:2px dashed var(--accent);border-radius:10px;padding:12px 14px}
+.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.pane{display:grid;grid-template-rows:auto 1fr;gap:4px;min-width:0}
+.pane label,.pane span{font-size:.875rem;color:var(--muted)}
+textarea{width:100%;min-height:280px;resize:vertical;font:14px/1.6 "JetBrains Mono",monospace;background:var(--code);color:var(--codefg);border:0;border-radius:10px;padding:14px;tab-size:2}
+iframe{width:100%;height:100%;min-height:280px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.keys,.actions{display:flex;flex-wrap:wrap;gap:8px}
+.keys button{font-family:"JetBrains Mono",monospace;padding:4px 10px;min-width:40px}
+#msg{border-radius:10px;padding:10px 14px}
+#msg.ok{background:var(--okbg);color:var(--ok)}#msg.no{background:var(--nobg);color:var(--no)}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr);gap:16px}nav ol,nav h3{display:none}select{display:block}}
+</style>
+<div class="wrap">
+<header><h1><b>&lt;/&gt;</b> Atelier HTML et CSS</h1><div class="prog"><progress id="bar" value="0"></progress><span id="count"></span></div></header>
+<div class="layout">
+<nav aria-label="Leçons"><select id="sel" aria-label="Choisir une leçon"></select><div id="list"></div></nav>
+<main>
+<h2 id="title"></h2>
+<div id="text"></div>
+<div class="task"><strong>À toi de jouer.</strong> <span id="task"></span></div>
+<div class="keys" id="keys" aria-label="Insérer un symbole"></div>
+<div class="bench">
+<div class="pane"><label for="ed">Ton code</label><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+<div class="pane"><span>Résultat en direct</span><iframe id="view" title="Aperçu du résultat" sandbox="allow-same-origin"></iframe></div>
+</div>
+<div class="actions"><button class="primary" id="check">Vérifier</button><button id="sol">Voir la solution</button><button id="reset">Recommencer</button><button id="next">Leçon suivante</button></div>
+<div id="msg" role="status" hidden></div>
+</main>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const q=(d,s)=>d.querySelector(s), all=(d,s)=>[...d.querySelectorAll(s)];
+const css=(d,s)=>{const e=q(d,s);return e?d.defaultView.getComputedStyle(e):{}};
+const txt=(d,s)=>(q(d,s)?.textContent||"").trim();
+const st=(c,h)=>"<style>\n"+c+"\n</style>\n\n"+h;
+const L=[
+{g:"HTML",t:"Ta première balise",x:"<p>Le HTML décrit le contenu d'une page avec des <strong>balises</strong>. La plupart vont par deux : une ouvrante <code>&lt;h1&gt;</code> et une fermante <code>&lt;/h1&gt;</code>. <code>h1</code> est le titre principal.</p>",k:"Écris un titre <code>h1</code> avec le texte de ton choix.",s:"<!-- Écris ton titre ci-dessous -->\n",a:"<h1>Bonjour le monde</h1>",c:d=>txt(d,"h1")?"":"Il manque un <h1> avec du texte à l'intérieur."},
+{g:"HTML",t:"Titres et paragraphes",x:"<p><code>h2</code> est un sous-titre et <code>p</code> un paragraphe. Les titres vont de <code>h1</code> (le plus important) à <code>h6</code>.</p>",k:"Sous le titre, ajoute un sous-titre <code>h2</code> et un paragraphe <code>p</code>.",s:"<h1>Ma passion</h1>\n",a:"<h1>Ma passion</h1>\n<h2>La cuisine</h2>\n<p>J'aime préparer de bons plats.</p>",c:d=>!txt(d,"h2")?"Ajoute un <h2> avec du texte.":!txt(d,"p")?"Ajoute un <p> avec du texte.":""},
+{g:"HTML",t:"Mettre en valeur",x:"<p>Dans un texte, <code>&lt;strong&gt;</code> marque ce qui est important (en gras) et <code>&lt;em&gt;</code> ce qu'on accentue (en italique). Une balise placée dans une autre se ferme avant elle.</p>",k:"Mets un mot dans <code>strong</code> et un autre dans <code>em</code>.",s:"<p>Apprendre le web est très amusant.</p>",a:"<p>Apprendre le <strong>web</strong> est très <em>amusant</em>.</p>",c:d=>!txt(d,"p strong")?"Entoure un mot du paragraphe avec <strong>.":!txt(d,"p em")?"Entoure un autre mot avec <em>.":""},
+{g:"HTML",t:"Les listes",x:"<p><code>&lt;ul&gt;</code> crée une liste à puces, <code>&lt;ol&gt;</code> une liste numérotée. Chaque élément est un <code>&lt;li&gt;</code>.</p>",k:"Crée une liste <code>ul</code> avec au moins trois éléments.",s:"<h2>Mes courses</h2>\n",a:"<h2>Mes courses</h2>\n<ul>\n  <li>Riz</li>\n  <li>Tomates</li>\n  <li>Poisson</li>\n</ul>",c:d=>all(d,"ul > li").filter(e=>e.textContent.trim()).length>=3?"":"Il faut un <ul> contenant au moins trois <li> remplis."},
+{g:"HTML",t:"Les liens",x:"<p>La balise <code>&lt;a&gt;</code> crée un lien. Son <strong>attribut</strong> <code>href</code> indique la destination : <code>&lt;a href=\"https://exemple.com\"&gt;Visiter&lt;/a&gt;</code>.</p>",k:"Crée un lien avec un texte et une adresse qui commence par <code>https://</code>.",s:"<p>Mon site préféré :</p>\n",a:"<p>Mon site préféré :</p>\n<a href=\"https://developer.mozilla.org/fr/\">La documentation MDN</a>",c:d=>{const e=q(d,"a[href^='https://']");return e&&e.textContent.trim()?"":"Il faut un <a href=\"https://…\"> avec un texte cliquable."}},
+{g:"HTML",t:"Les images",x:"<p><code>&lt;img&gt;</code> affiche une image et n'a pas de balise fermante. <code>src</code> donne son adresse, <code>alt</code> la décrit pour les personnes qui ne la voient pas. Ici, garde l'adresse fournie.</p>",k:"Ajoute à l'image un attribut <code>alt</code> qui la décrit.",s:"<img src=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='100'><rect width='160' height='100' fill='skyblue'/><circle cx='120' cy='30' r='18' fill='gold'/></svg>\">",a:"<img src=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='100'><rect width='160' height='100' fill='skyblue'/><circle cx='120' cy='30' r='18' fill='gold'/></svg>\" alt=\"Un soleil dans un ciel bleu\">",c:d=>q(d,"img[src]")?.getAttribute("alt")?.trim()?"":"Ajoute alt=\"…\" dans la balise <img>, avec une description."},
+{g:"CSS",t:"Ta première couleur",x:"<p>Le CSS décide de l'apparence. Une règle a un <strong>sélecteur</strong> (quoi), une <strong>propriété</strong> et une <strong>valeur</strong> : <code>h1 { color: blue; }</code>. Ici on l'écrit dans <code>&lt;style&gt;</code>.</p>",k:"Change la couleur du titre <code>h1</code>.",s:st("h1 {\n  \n}","<h1>Un titre en couleur</h1>"),a:st("h1 {\n  color: crimson;\n}","<h1>Un titre en couleur</h1>"),c:d=>{const c=css(d,"h1").color;return c&&c!=="rgb(0, 0, 0)"?"":"Dans les accolades de h1, écris color: suivi d'une couleur (pas noir)."}},
+{g:"CSS",t:"Les classes",x:"<p>Pour viser seulement certains éléments, donne-leur une <strong>classe</strong> : <code>class=\"info\"</code>. En CSS, le sélecteur commence par un point : <code>.info</code>.</p>",k:"Donne un fond (<code>background</code>) à la classe <code>.important</code>.",s:st("","<p>Un paragraphe normal.</p>\n<p class=\"important\">Un paragraphe important.</p>"),a:st(".important {\n  background: gold;\n}","<p>Un paragraphe normal.</p>\n<p class=\"important\">Un paragraphe important.</p>"),c:d=>{const c=css(d,".important").backgroundColor;return !c?"Garde un élément avec class=\"important\".":c==="rgba(0, 0, 0, 0)"?"Écris .important { background: … } dans <style>.":""}},
+{g:"CSS",t:"Le texte",x:"<p><code>font-size</code> règle la taille, <code>text-align</code> l'alignement et <code>font-family</code> la police. Chaque déclaration finit par un point-virgule.</p>",k:"Centre le titre et donne-lui une taille de <code>40px</code>.",s:st("h1 {\n  font-family: Georgia;\n}","<h1>Mon journal</h1>"),a:st("h1 {\n  font-family: Georgia;\n  text-align: center;\n  font-size: 40px;\n}","<h1>Mon journal</h1>"),c:d=>css(d,"h1").textAlign!=="center"?"Ajoute text-align: center;":css(d,"h1").fontSize!=="40px"?"Ajoute font-size: 40px;":""},
+{g:"CSS",t:"Le modèle de boîte",x:"<p>Chaque élément est une boîte. <code>padding</code> est l'espace <strong>dans</strong> la boîte, <code>border</code> son contour et <code>margin</code> l'espace <strong>autour</strong>.</p>",k:"Donne à <code>.carte</code> un <code>padding</code> de 20px et une bordure <code>2px solid</code>.",s:st(".carte {\n  background: lavender;\n  margin: 16px;\n}","<div class=\"carte\">Je suis une carte.</div>"),a:st(".carte {\n  background: lavender;\n  margin: 16px;\n  padding: 20px;\n  border: 2px solid indigo;\n}","<div class=\"carte\">Je suis une carte.</div>"),c:d=>{const s=css(d,".carte");return s.paddingTop!=="20px"?"Ajoute padding: 20px;":s.borderTopStyle!=="solid"||s.borderTopWidth!=="2px"?"Ajoute border: 2px solid black;":""}},
+{g:"CSS",t:"Aligner avec Flexbox",x:"<p><code>display: flex</code> place les enfants d'un élément côte à côte. <code>gap</code> les espace et <code>justify-content</code> les répartit.</p>",k:"Mets les trois boîtes en ligne avec un espace de <code>12px</code>.",s:st(".menu {\n  \n}\n.menu div {\n  background: teal;\n  color: white;\n  padding: 12px;\n}","<div class=\"menu\">\n  <div>Accueil</div>\n  <div>Cours</div>\n  <div>Contact</div>\n</div>"),a:st(".menu {\n  display: flex;\n  gap: 12px;\n}\n.menu div {\n  background: teal;\n  color: white;\n  padding: 12px;\n}","<div class=\"menu\">\n  <div>Accueil</div>\n  <div>Cours</div>\n  <div>Contact</div>\n</div>"),c:d=>css(d,".menu").display!=="flex"?"Ajoute display: flex; à .menu":css(d,".menu").columnGap!=="12px"?"Ajoute gap: 12px; à .menu":""},
+{g:"Projet",t:"Ta carte de profil",x:"<p>Réunis tout : un titre, un paragraphe, une liste et du style. Ensuite, personnalise-la comme tu veux.</p>",k:"Dans <code>.profil</code>, mets un <code>h1</code>, un <code>p</code> et une liste d'au moins deux éléments. Donne à la carte un fond, un <code>padding</code> et des coins arrondis (<code>border-radius</code>).",s:st(".profil {\n  \n}","<div class=\"profil\">\n  \n</div>"),a:st(".profil {\n  background: #e8f0ff;\n  padding: 24px;\n  border-radius: 16px;\n  font-family: sans-serif;\n}","<div class=\"profil\">\n  <h1>Awa</h1>\n  <p>J'apprends à créer des sites.</p>\n  <ul>\n    <li>HTML</li>\n    <li>CSS</li>\n  </ul>\n</div>"),c:d=>{const s=css(d,".profil");return !txt(d,".profil h1")?"Ajoute un <h1> dans la carte.":!txt(d,".profil p")?"Ajoute un <p> dans la carte.":all(d,".profil li").length<2?"Ajoute une liste d'au moins deux <li>.":s.backgroundColor==="rgba(0, 0, 0, 0)"?"Donne un fond à .profil.":!parseFloat(s.paddingTop)?"Ajoute un padding à .profil.":!parseFloat(s.borderTopLeftRadius)?"Ajoute un border-radius à .profil.":""}}
+];
+const KEY="atelier-v1";
+let save={done:[],code:{},i:0};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let i=Math.min(save.i,L.length-1),timer,checking=false;
+const ed=$("ed"),view=$("view");
+function render(){view.onload=null;view.srcdoc=ed.value}
+function say(t,ok){const m=$("msg");m.hidden=!t;m.textContent=t;m.className=ok?"ok":"no"}
+function nav(){
+  let h="",g="",o="";
+  L.forEach((l,n)=>{const d=save.done.includes(n);
+    if(l.g!==g){h+=(g?"</ol>":"")+"<h3>"+l.g+"</h3><ol>";g=l.g}
+    h+=`<li><button data-n="${n}"${n===i?' aria-current="step"':""}><span>${n+1}. ${l.t}</span><span class="done">${d?"✓":""}</span></button></li>`;
+    o+=`<option value="${n}">${d?"✓ ":""}${n+1}. ${l.g} : ${l.t}</option>`});
+  $("list").innerHTML=h+"</ol>";$("sel").innerHTML=o;$("sel").value=i;
+  $("bar").max=L.length;$("bar").value=save.done.length;
+  $("count").textContent=save.done.length+" / "+L.length+" réussies";
+}
+function open(n){
+  clearTimeout(timer);i=n;save.i=n;store();const l=L[n];
+  $("title").textContent=l.t;$("text").innerHTML=l.x;$("task").innerHTML=l.k;
+  ed.value=save.code[n]??l.s;say("");$("next").hidden=n===L.length-1;nav();render();
+}
+function edited(){save.code[i]=ed.value;store();say("");clearTimeout(timer);timer=setTimeout(render,300)}
+ed.addEventListener("input",edited);
+["<",">","/","=",'"',"{","}",":",";","."].forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;
+  b.onclick=()=>{ed.setRangeText(c,ed.selectionStart,ed.selectionEnd,"end");ed.focus();edited()};$("keys").append(b)});
+$("check").onclick=()=>{
+  clearTimeout(timer);const n=i;
+  view.onload=()=>{view.onload=null;if(n!==i)return;const err=L[n].c(view.contentDocument);
+    if(err)say(err,false);else{if(!save.done.includes(n))save.done.push(n);store();nav();
+      say(save.done.length===L.length?"Bravo, tu as terminé toutes les leçons !":"Bravo, exercice réussi !",true)}};
+  view.srcdoc=ed.value+"<!-- "+Date.now()+" -->";
+};
+$("sol").onclick=()=>{ed.value=L[i].a;edited()};
+$("reset").onclick=()=>{ed.value=L[i].s;edited()};
+$("next").onclick=()=>{open(i+1);$("title").scrollIntoView({block:"start"})};
+$("list").onclick=e=>{const b=e.target.closest("button");if(b)open(+b.dataset.n)};
+$("sel").onchange=e=>open(+e.target.value);
+open(i);
+</script>
+</body></html>
