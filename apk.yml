@@ -1,0 +1,21 @@
+name: APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle assembleDebug
+      - run: cp build/outputs/apk/debug/*.apk atelier.apk
+      - run: gh release create "v${{ github.run_number }}" atelier.apk --title "Version ${{ github.run_number }}" --notes "Application Android"
+        env:
+          GH_TOKEN: ${{ github.token }}
