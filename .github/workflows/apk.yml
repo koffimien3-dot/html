@@ -12,16 +12,25 @@ jobs:
       - uses: actions/checkout@v4
       - name: Ranger les fichiers
         run: |
-          mkdir -p src/main/java/app/atelier src/main/assets
-          mv AndroidManifest.xml src/main/
-          mv MainActivity.java src/main/java/app/atelier/
-          mv index.html src/main/assets/
+          echo "Fichiers du depot :"
+          find . -type f -not -path './.git/*'
+          mkdir -p projet/src/main/java/app/atelier projet/src/main/assets
+          ranger() {
+            f=$(find . -path ./projet -prune -o -type f -iname "$1" -print | head -n 1)
+            if [ -z "$f" ]; then echo "::error::Fichier manquant : $1"; exit 1; fi
+            cp "$f" "projet/$2"
+          }
+          ranger settings.gradle settings.gradle
+          ranger build.gradle build.gradle
+          ranger AndroidManifest.xml src/main/AndroidManifest.xml
+          ranger MainActivity.java src/main/java/app/atelier/MainActivity.java
+          ranger index.html src/main/assets/index.html
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: gradle assembleDebug
-      - run: cp build/outputs/apk/debug/*.apk atelier.apk
+      - run: gradle -p projet assembleDebug
+      - run: cp projet/build/outputs/apk/debug/*.apk atelier.apk
       - run: gh release create "v${{ github.run_number }}" atelier.apk --title "Version ${{ github.run_number }}" --notes "Application Android"
         env:
           GH_TOKEN: ${{ github.token }}
